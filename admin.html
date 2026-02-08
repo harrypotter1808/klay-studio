@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Panel — Upload product data via Excel">
+    <title>Admin — Klay Studio</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- SheetJS for Excel parsing -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container flex-between">
+            <div class="logo" style="color: white;">Klay Studio <span style="font-weight: 400; font-size: 0.875rem;">/
+                    Admin</span></div>
+            <a href="index.html" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">← Back to
+                Store</a>
+        </div>
+    </header>
+
+    <!-- Admin Content -->
+    <main class="admin-container">
+        <div class="container">
+            <h1 class="mb-4">Product Management</h1>
+            <p class="text-muted mb-5">Upload an Excel file to update your product catalog. Changes will be reflected
+                immediately across the store.</p>
+
+            <!-- Upload Zone -->
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-zone-icon">📤</div>
+                <h3>Drop your Excel file here</h3>
+                <p>or click to browse</p>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex" style="gap: var(--space-md); margin-top: var(--space-xl);">
+                <button class="btn btn-secondary" onclick="downloadTemplate()">
+                    📥 Download Template
+                </button>
+                <button class="btn btn-secondary" onclick="resetToDefaults()">
+                    🔄 Reset to Defaults
+                </button>
+            </div>
+
+            <!-- Excel Format Guide -->
+            <div
+                style="margin-top: var(--space-2xl); padding: var(--space-xl); background: var(--color-bg-alt); border-radius: var(--radius-md);">
+                <h3 class="mb-3">Excel Format Guide</h3>
+                <p class="text-muted mb-3">Your Excel file should have the following columns:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Required</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>id</strong></td>
+                            <td>Yes</td>
+                            <td>Unique product identifier</td>
+                            <td>1, 2, 3...</td>
+                        </tr>
+                        <tr>
+                            <td><strong>name</strong></td>
+                            <td>Yes</td>
+                            <td>Product name</td>
+                            <td>Terracotta Vase</td>
+                        </tr>
+                        <tr>
+                            <td><strong>price</strong></td>
+                            <td>Yes</td>
+                            <td>Price in INR (number only)</td>
+                            <td>2499</td>
+                        </tr>
+                        <tr>
+                            <td><strong>category</strong></td>
+                            <td>Yes</td>
+                            <td>Product category</td>
+                            <td>Vases, Bowls, Mugs, Plates</td>
+                        </tr>
+                        <tr>
+                            <td><strong>description</strong></td>
+                            <td>No</td>
+                            <td>Product description</td>
+                            <td>Handcrafted ceramic vase...</td>
+                        </tr>
+                        <tr>
+                            <td><strong>image</strong></td>
+                            <td>No</td>
+                            <td>Image path (relative to site)</td>
+                            <td>assets/vase1.png</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Current Products -->
+            <div style="margin-top: var(--space-3xl);">
+                <h2 class="mb-4">Current Products</h2>
+                <div id="products-table">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('file-input');
+
+        // Click to upload
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        // File input change
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                await handleFileUpload(file);
+            }
+        });
+
+        // Drag and drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                await handleFileUpload(file);
+            }
+        });
+
+        async function handleFileUpload(file) {
+            try {
+                const products = await DataManager.importFromExcel(file);
+                Cart.showToast(`Successfully imported ${products.length} products!`, 'success');
+                renderProductsTable();
+            } catch (error) {
+                console.error(error);
+                Cart.showToast('Error parsing file. Please check the format.', 'error');
+            }
+        }
+
+        function downloadTemplate() {
+            // Create template data
+            const templateData = [
+                { id: 1, name: 'Example Product', price: 999, category: 'Vases', description: 'Product description here', image: 'assets/image.png' }
+            ];
+
+            // Create workbook
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Products');
+
+            // Download
+            XLSX.writeFile(wb, 'klay-studio-template.xlsx');
+            Cart.showToast('Template downloaded!', 'success');
+        }
+
+        function resetToDefaults() {
+            if (confirm('Are you sure you want to reset to default products? This will remove all uploaded data.')) {
+                DataManager.resetToDefaults();
+                renderProductsTable();
+                Cart.showToast('Reset to default products', 'success');
+            }
+        }
+
+        function renderProductsTable() {
+            const container = document.getElementById('products-table');
+            const products = DataManager.getProducts();
+
+            if (products.length === 0) {
+                container.innerHTML = '<p class="text-muted">No products found. Upload an Excel file to add products.</p>';
+                return;
+            }
+
+            let html = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+            products.forEach(p => {
+                html += `
+          <tr>
+            <td>${p.id}</td>
+            <td><img src="${p.image}" alt="${p.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><rect fill=%22%23eee%22 width=%22100%%22 height=%22100%%22/></svg>'"></td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category}</td>
+            <td>${formatPrice(p.price)}</td>
+          </tr>
+        `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Initial render
+        document.addEventListener('DOMContentLoaded', renderProductsTable);
+    </script>
+</body>
+
+</html>

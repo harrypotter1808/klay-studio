@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Klay Studio — Handcrafted ceramics for modern living. Discover unique vases, bowls, mugs and more.">
+    <title>Klay Studio — Handcrafted Ceramics</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- SheetJS for Excel parsing -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">Klay Studio</a>
+
+                <nav class="nav-links">
+                    <a href="index.html" class="active">Home</a>
+                    <a href="products.html">Shop</a>
+                    <a href="#about">About</a>
+                    <a href="#contact">Contact</a>
+                </nav>
+
+                <!-- Search -->
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search for vases, bowls..." id="global-search">
+                    <button class="search-btn" onclick="handleSearch()">🔍</button>
+                </div>
+
+                <div class="nav-icons">
+                    <a href="wishlist.html" class="cart-icon" title="Wishlist">❤️</a>
+                    <a href="cart.html" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" style="display: none;">0</span>
+                    </a>
+                    <a href="profile.html" class="cart-icon" title="My Account">👤</a>
+                    <a href="admin.html" class="btn btn-sm btn-secondary" title="Admin Panel">Admin</a>
+                </div>
+
+                <button class="menu-toggle" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Crafted with<br>Earth & Soul</h1>
+                    <p>Each piece in our collection is handcrafted by skilled artisans, bringing warmth and authenticity
+                        to your everyday moments.</p>
+                    <a href="products.html" class="btn btn-primary btn-lg">Explore Collection</a>
+                </div>
+                <div class="hero-image">
+                    <img src="assets/vase1.png" alt="Handcrafted Terracotta Vase">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Featured Pieces</h2>
+                <p class="text-muted">Curated favorites from our collection</p>
+            </div>
+            <div class="grid grid-4" id="featured-products">
+                <!-- Products loaded dynamically -->
+            </div>
+            <div class="text-center mt-5">
+                <a href="products.html" class="btn btn-secondary">View All Products</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section" id="about" style="background-color: var(--color-bg-alt);">
+        <div class="container container-narrow text-center">
+            <h2>Our Story</h2>
+            <p class="text-muted" style="font-size: 1.125rem; margin-top: var(--space-xl);">
+                Born from a passion for traditional craftsmanship, Klay Studio brings together artisans who pour their
+                heart into every piece.
+                We believe in the beauty of imperfection — the subtle variations that make each creation uniquely yours.
+            </p>
+            <p class="text-muted" style="font-size: 1.125rem;">
+                From our hands to your home, every bowl, vase, and mug carries a story of dedication and artistry.
+            </p>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Shop by Category</h2>
+            </div>
+            <div class="grid grid-4">
+                <a href="products.html?category=Vases" class="product-card"
+                    style="text-align: center; padding: var(--space-xl);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-md);">🏺</div>
+                    <h3>Vases</h3>
+                </a>
+                <a href="products.html?category=Bowls" class="product-card"
+                    style="text-align: center; padding: var(--space-xl);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-md);">🥣</div>
+                    <h3>Bowls</h3>
+                </a>
+                <a href="products.html?category=Mugs" class="product-card"
+                    style="text-align: center; padding: var(--space-xl);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-md);">☕</div>
+                    <h3>Mugs</h3>
+                </a>
+                <a href="products.html?category=Plates" class="product-card"
+                    style="text-align: center; padding: var(--space-xl);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-md);">🍽️</div>
+                    <h3>Plates</h3>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="section">
+        <div class="container container-narrow">
+            <div class="newsletter">
+                <h3>Stay in the Loop</h3>
+                <p>Subscribe to get updates on new collections and exclusive offers.</p>
+                <form class="newsletter-form"
+                    onsubmit="event.preventDefault(); this.reset(); Cart.showToast('Thank you for subscribing!');">
+                    <input type="email" class="form-input" placeholder="Enter your email" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">Klay Studio</div>
+                    <p>Handcrafted ceramics for modern living. Each piece tells a story of artistry and tradition.</p>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Shop</h4>
+                    <nav class="footer-links">
+                        <a href="products.html">All Products</a>
+                        <a href="products.html?category=Vases">Vases</a>
+                        <a href="products.html?category=Bowls">Bowls</a>
+                        <a href="products.html?category=Mugs">Mugs</a>
+                    </nav>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Company</h4>
+                    <nav class="footer-links">
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#">Shipping</a>
+                        <a href="#">Returns</a>
+                    </nav>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Connect</h4>
+                    <nav class="footer-links">
+                        <a href="#">Instagram</a>
+                        <a href="#">Pinterest</a>
+                        <a href="#">Facebook</a>
+                        <a href="mailto:hello@klaystudio.com">Email Us</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Klay Studio. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+        // Load featured products
+        document.addEventListener('DOMContentLoaded', () => {
+            ProductRenderer.renderFeaturedProducts('featured-products');
+        });
+    </script>
+</body>
+
+</html>

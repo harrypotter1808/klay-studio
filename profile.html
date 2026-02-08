@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account — Klay Studio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">Klay Studio</a>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="products.html">Shop</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search for vases, bowls..." id="global-search">
+                <button class="search-btn" onclick="handleSearch()">🔍</button>
+            </div>
+
+            <div class="nav-icons">
+                <a href="wishlist.html" class="cart-icon" title="Wishlist">❤️</a>
+                <a href="cart.html" class="cart-icon" title="Shopping Cart">
+                    🛒
+                    <span class="cart-count" style="display: none;">0</span>
+                </a>
+                <a href="profile.html" class="cart-icon active" title="My Account">👤</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="section" style="padding-bottom: 0;">
+        <div class="container">
+            <h1>My Account</h1>
+            <p class="text-muted">Welcome back, <span id="user-name">Guest</span></p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container grid-grid-profile">
+            <!-- Sidebar -->
+            <div class="profile-sidebar" style="max-width: 300px;">
+                <div class="card"
+                    style="padding: var(--space-lg); background: var(--color-white); border: 1px solid var(--color-border);">
+                    <div style="font-size: 4rem; margin-bottom: var(--space-md);">👤</div>
+                    <h3 id="profile-name">Guest User</h3>
+                    <p id="profile-email" class="text-muted">No email</p>
+                    <button onclick="User.logout()" class="btn btn-sm btn-secondary"
+                        style="margin-top: var(--space-md); width: 100%;">
+                        Log Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders -->
+            <div class="profile-content" style="flex: 1;">
+                <h2>Order History</h2>
+                <div id="orders-list"
+                    style="margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md);">
+                    <!-- Orders injected here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">Klay Studio</div>
+                    <p>Handcrafted ceramics for the modern home. Made with love and patience.</p>
+                </div>
+                <!-- ... (standard footer links) ... -->
+                <div>
+                    <h4 class="footer-heading">Shop</h4>
+                    <nav class="footer-links">
+                        <a href="products.html">All Products</a>
+                        <a href="products.html?category=Vases">Vases</a>
+                        <a href="products.html?category=Bowls">Bowls</a>
+                        <a href="products.html?category=Mugs">Mugs</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2024 Klay Studio. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        .grid-grid-profile {
+            display: flex;
+            gap: var(--space-2xl);
+        }
+
+        @media(max-width: 768px) {
+            .grid-grid-profile {
+                flex-direction: column;
+            }
+
+            .profile-sidebar {
+                max-width: 100% !important;
+            }
+        }
+
+        .order-card {
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            padding: var(--space-lg);
+            border-radius: var(--radius-md);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-md);
+            border-bottom: 1px solid var(--color-bg-alt);
+            padding-bottom: var(--space-sm);
+        }
+
+        .status-chip {
+            background: var(--color-secondary);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+    </style>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = User.getUser();
+
+            if (!user) {
+                // Redirect if not logged in (or show login prompt)
+                document.querySelector('.profile-content').innerHTML = `
+                    <div class="empty-state">
+                        <h2>Not Logged In</h2>
+                        <p>Please place an order to create a simulated account.</p>
+                        <a href="products.html" class="btn btn-primary">Go Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Fill Profile
+            document.getElementById('user-name').textContent = user.name.split(' ')[0];
+            document.getElementById('profile-name').textContent = user.name;
+            document.getElementById('profile-email').textContent = user.email;
+
+            // Fill Orders
+            const orders = User.getOrders();
+            const ordersContainer = document.getElementById('orders-list');
+
+            if (orders.length === 0) {
+                ordersContainer.innerHTML = '<p class="text-muted">No orders placed yet.</p>';
+            } else {
+                ordersContainer.innerHTML = orders.map(order => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div>
+                                <strong>${order.id}</strong>
+                                <span class="text-muted"> • ${order.date}</span>
+                            </div>
+                            <span class="status-chip">${order.status}</span>
+                        </div>
+                        <div class="order-items">
+                            ${order.items.map(item => `
+                                <div style="display: flex; gap: 10px; margin-bottom: 8px; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                         <img src="${item.image}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 0.9rem;">${item.name}</div>
+                                        <div style="font-size: 0.8rem; color: #666;">Qty: ${item.quantity}</div>
+                                    </div>
+                                    <div>${formatPrice(item.price * item.quantity)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="text-align: right; margin-top: var(--space-md); font-weight: 600; font-size: 1.1rem;">
+                            Total: ${formatPrice(order.total)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        });
+    </script>
+</body>
+
+</html>
